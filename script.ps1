@@ -1,4 +1,5 @@
-Param(
+function Decrypt-Execute {
+    Param(
       [Parameter(Mandatory = $true)]
       [string]$EncryptedStringBase64,
 
@@ -7,9 +8,8 @@ Param(
 
       [Parameter(Mandatory = $true)]
       [string]$SecretKeyB64
-)
-
-function Decrypt-AesString {
+    )
+    
     $CiphertextBytes = [Convert]::FromBase64String($EncryptedStringBase64)
     $KeyBytes = [Convert]::FromBase64String($SecretKeyB64)
     $IVBytes = [Convert]::FromBase64String($IVB64)
@@ -27,15 +27,10 @@ function Decrypt-AesString {
 
     $decryptor.Dispose()
     $aesAlg.Dispose()
+    
+    try {
+       Invoke-Expression $DecryptedString
+    } catch {Write-Error "Failed to execute command"}
 
     return $DecryptedString
 }
-
-$comm = Decrypt-AesString
-
-try {
-        
-   Invoke-Expression $comm
-} catch {
-        Write-Error "Failed to execute command '${comm}': $_"
-  }
